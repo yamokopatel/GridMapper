@@ -10,7 +10,7 @@
                 x:Name="root">
     <StackPanel Orientation="Horizontal">
         <!-- Button Field -->
-        <components:ButtonField BearerIn="{Binding BearerOut, ElementName=root}" />
+        <components:ButtonField />
         <!-- Editing Work Desk -->
         <StackPanel Orientation="Vertical">
             <ComboBox   MaxDropDownHeight="128"

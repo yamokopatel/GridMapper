@@ -10,16 +10,8 @@ namespace GridMapper.Views.Components;
 
 public partial class BorderedButton : UserControl
 {
-    private byte CellByte = 0;
+    // private byte CellByte = 0;
     //  PARAMETERS
-    //  data bearer
-    public static readonly StyledProperty<DataBearer> BearerInProperty =
-        AvaloniaProperty.Register<BorderedButton, DataBearer>(nameof(BearerIn));
-    public DataBearer BearerIn
-    {
-        get => GetValue(BearerInProperty);
-        set => SetValue(BearerInProperty, value);
-    }
     //  cell index
     public static readonly StyledProperty<int> CellIndexProperty = 
         AvaloniaProperty.Register<BorderedButton, int>(nameof(CellIndex));
@@ -27,6 +19,20 @@ public partial class BorderedButton : UserControl
     {
         get => GetValue(CellIndexProperty);
         set => SetValue(CellIndexProperty, value);
+    }
+    public static readonly StyledProperty<byte> CellByteProperty =
+        AvaloniaProperty.Register<BorderedButton, byte>(nameof(CellByte));
+    public byte CellByte
+    {
+        get => GetValue(CellByteProperty);
+        set => SetValue(CellByteProperty, value);
+    }
+    public static readonly StyledProperty<string?> IconPathProperty =
+        AvaloniaProperty.Register<BorderedButton, string?>(nameof(IconPath));
+    public string? IconPath
+    {
+        get => GetValue(IconPathProperty);
+        set => SetValue(IconPathProperty, value);
     }
     //  left border color
     public static readonly StyledProperty<IBrush> LeftBorderBrushProperty =
@@ -77,44 +83,6 @@ public partial class BorderedButton : UserControl
     }
 
     //  EVENT LISTENER
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if(change.Property == BearerInProperty)
-        {
-            if(CellIndexProperty != null)
-            {
-                BearerIn.CellModified += (cellIndex) =>
-                {
-                    if(cellIndex == CellIndex)
-                    {
-                        CellByte = BearerIn.GetStructures()![CellIndex];
-                        SetBorderColors();
-                        ButtonImage = objectIcon();
-                    }
-                };
-            }
-        }
-        if(change.Property == CellIndexProperty)
-        {
-            if(BearerInProperty != null)
-            {
-                CellByte = BearerIn.GetStructures()![CellIndex];
-                SetBorderColors();
-                ButtonImage = objectIcon();
-                
-                BearerIn.CellModified += (cellIndex) =>
-                {
-                    if(cellIndex == CellIndex)
-                    {
-                        CellByte = BearerIn.GetStructures()![CellIndex];
-                        SetBorderColors();
-                        ButtonImage = objectIcon();
-                    }
-                };
-            }
-        }
-    }
 
     //  FUNCTIONS
     private void SetBorderColors()
@@ -135,25 +103,25 @@ public partial class BorderedButton : UserControl
             default: return Brushes.White;
         }
     }
-    private Bitmap? objectIcon()
-    {
-        int m = CellIndex / 256, x = CellIndex % 256 % 16, z = CellIndex % 256 / 16;
-        byte mid = BearerIn.GetMaps()![m].GetMapId();
-        switch (BearerIn.GetMapObjects()!.Find
-            (o => o.GetMapId() == mid 
-            && o.GetX() == x
-            && o.GetZ() == z))
-        {
-            case Chest: return new Bitmap(AssetLoader.Open(new Uri("/Assets/Chest.png")));
-            case Group: return new Bitmap(AssetLoader.Open(new Uri("/Assets/Group.png")));
-            case Transition: return new Bitmap(AssetLoader.Open(new Uri("/Assets/Transition.png")));
-            default: return null;
-        }
-    }
 
     //  Select Cell
     private void Cell_Select(object sender, RoutedEventArgs args)
     {
-        BearerIn.SetProcessingCell(CellIndex);
+        // BearerIn.SetProcessingCell(CellIndex);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if(change.Property == CellByteProperty)
+        {
+            SetBorderColors();
+        }
+        if(change.Property == IconPathProperty)
+        {
+            ButtonImage = (IconPath != null 
+                ? new Bitmap(AssetLoader.Open(new Uri(IconPath))) 
+                : null);
+        }
     }
 }

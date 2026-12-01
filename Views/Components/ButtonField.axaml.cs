@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -8,23 +9,14 @@ namespace GridMapper.Views.Components;
 
 public partial class ButtonField : UserControl
 {
-    public static readonly StyledProperty<DataBearer> BearerInProperty =
-        AvaloniaProperty.Register<ButtonField, DataBearer>(nameof(BearerIn));
-    public DataBearer BearerIn
-    {
-        get => GetValue(BearerInProperty);
-        set => SetValue(BearerInProperty, value);
-    }
-    public static readonly StyledProperty<DataBearer> BearerOutProperty =
-        AvaloniaProperty.Register<ButtonField, DataBearer>(nameof(BearerOut));
-    public DataBearer BearerOut
-    {
-        get => GetValue(BearerOutProperty);
-        set => SetValue(BearerOutProperty, value);
-    }
-    public static readonly StyledProperty<List<BorderedButton>> ButtonListProperty =
-        AvaloniaProperty.Register<ButtonField, List<BorderedButton>>(nameof(ButtonList));
-    public List<BorderedButton> ButtonList
+    private byte mapId;
+    private int byteOffset;
+    private List<byte> structures = new List<byte>();
+    private List<BaseObject> objects = new List<BaseObject>();
+
+    public static readonly StyledProperty<ObservableCollection<BorderedButton>> ButtonListProperty =
+        AvaloniaProperty.Register<ButtonField, ObservableCollection<BorderedButton>>(nameof(ButtonList));
+    public ObservableCollection<BorderedButton> ButtonList
     {
         get => GetValue(ButtonListProperty);
         set => SetValue(ButtonListProperty, value);
@@ -32,34 +24,23 @@ public partial class ButtonField : UserControl
 
     public ButtonField()
     {
-        ButtonList = new List<BorderedButton>();
+        ButtonList = new ObservableCollection<BorderedButton>();
         InitializeComponent();
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if(change.Property == BearerInProperty)
-        {
-            BearerOut = BearerIn;
-            BearerIn.SelectedMapChanged += (mapIndex) =>
-            {
-                RefillField(mapIndex);
-            };
-        }
-    }
     private void RefillField(int mapIndex)
     {
-        int mapOffset = BearerIn.GetMaps()![mapIndex].GetByteOffset();
-        List<BorderedButton> buttons = new List<BorderedButton>();
+        ObservableCollection<BorderedButton> buttons = new ObservableCollection<BorderedButton>();
         for(int z = 0; z < 16; z++)
         {
             for(int x = 0; x < 16; x++)
             {
+                int index = (byteOffset + z*16 + x);
                 BorderedButton button = new BorderedButton
                 {
-                    BearerIn = BearerOut,
-                    CellIndex = (mapOffset + x*16 + x)
+                    CellIndex = index,
+                    CellByte = structures[index],
+                    IconPath = setIconPath(objects.Find(o => o.GetMapId() == mapId && o.GetX() == x && o.GetZ() == z))
                 };
                 Grid.SetColumn(button,x);
                 Grid.SetRow(button, z);
@@ -67,5 +48,21 @@ public partial class ButtonField : UserControl
             }
         }
         ButtonList = buttons;
+    }
+    private string? setIconPath(BaseObject? mapObject)
+    {
+        if(mapObject is Chest)
+        {
+            return "/Assets/Chest.png";
+        }
+        if(mapObject is Group)
+        {
+            return "/Assets/Group.png";
+        }
+        if(mapObject is Transition)
+        {
+            return "/Assets/Transition.png";
+        }
+        return null;
     }
 }

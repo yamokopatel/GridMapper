@@ -25,17 +25,17 @@
     <Grid ColumnDefinitions="auto, auto">
         <TabControl VerticalAlignment="Top" Grid.Column="0">
             <TabItem Header="File Browser">
-                <tabs:FileBrowser BearerIn="{Binding BearerOut, ElementName=root}" />
+                <tabs:FileBrowser />
             </TabItem>
             <TabItem Header="Map Options">
-                <tabs:MapEditor BearerIn="{Binding BearerOut, ElementName=root}" />
+                <tabs:MapEditor />
             </TabItem>
             <TabItem Header="Map Structures">
                 <!-- <components:BorderedButton CellByte="114"></components:BorderedButton> -->
-                <tabs:StructureEditor BearerIn="{Binding BearerOut, ElementName=root}" />
+                <tabs:StructureEditor />
             </TabItem>
             <TabItem Header="Map Objects">
-                <tabs:ObjectEditor BearerIn="{Binding BearerOut, ElementName=root}" />
+                <tabs:ObjectEditor />
             </TabItem>
         </TabControl>
         <Grid Grid.Column="1" 

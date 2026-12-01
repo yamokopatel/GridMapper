@@ -92,6 +92,24 @@ public partial class MapEditorViewModel : ViewModelBase
     #endregion
     
     #region FUNCTIONS
+    private byte? NewMapId()
+    {
+        List<int> occupedIds = new List<int>();
+        byte? freeId = null;
+        for(int a = 0; a < maps!.Count; a++)
+        {
+            occupedIds.Add(maps[a].GetMapId());
+        }
+        for(int a = 0; a < 256; a++)
+        {
+            if (!occupedIds.Contains(a))
+            {
+                freeId = (byte)a;
+                break;
+            }
+        }
+        return freeId;
+    }
     private void MapsToItems()
     {
         MapOptions.Clear();
@@ -116,9 +134,22 @@ public partial class MapEditorViewModel : ViewModelBase
     [RelayCommand]
     private void NewMap()
     {
-        // int newMapIndex = BearerIn.CreateMap();
-        // MapsToItems();
-        // SelectedMap = newMapIndex;
+        byte? newId = NewMapId();
+        int newOffset = maps![^1].GetByteOffset() + 256;
+        if(newId != null)
+        {
+            maps.Add(new Map(newId.Value, 0, newOffset, ""));
+            OnMapCreated();
+            MapsToItems();
+            SelectedMap = maps!.Count - 1;
+        }
+        else
+        {
+            NoticeWindow notice = new NoticeWindow();
+            NoticeWindowViewModel nwvm = new NoticeWindowViewModel("Can not create new map. Map limit is reached.");
+            notice.DataContext = nwvm;
+            notice.Show();
+        }
     }
     [RelayCommand]
     private void DeleteMap()

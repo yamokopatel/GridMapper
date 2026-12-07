@@ -110,13 +110,6 @@ public class DataBearer
     #endregion
 
     #region FUNCTIONS
-    private void Notify(string text)
-    {
-        NoticeWindow notice = new NoticeWindow();
-        NoticeWindowViewModel nwvm = new NoticeWindowViewModel(text);
-        notice.DataContext = nwvm;
-        notice.Show();
-    }
     public void SaveData()
     {
         fileBearer.SaveData(Maps, MapStructures, MapObjects);
@@ -224,7 +217,7 @@ public class DataBearer
         }
         else
         {
-            Notify("Can not create new map. Map limit is reached.");
+            new NoticeWindow("Can not create new map. Map limit is reached.");
         }
         SetProcessingMap(index);
     }
@@ -303,7 +296,7 @@ public class DataBearer
         }
         else
         {
-            Notify("New map object will be out of limit.");
+            new NoticeWindow("New map object will be out of limit.");
             return -1;
         }
         return MapObjects!.Count - 1;

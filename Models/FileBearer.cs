@@ -76,13 +76,6 @@ public class FileBearer
 
 
     #region FUNCTIONS
-        private void Notify(string text)
-        {
-            NoticeWindow notice = new NoticeWindow();
-            NoticeWindowViewModel nwvm = new NoticeWindowViewModel(text);
-            notice.DataContext = nwvm;
-            notice.Show();
-        }
         public void TryLoadData()
         {
             if(!string.IsNullOrWhiteSpace(MapMetadataFilePath)
@@ -97,7 +90,7 @@ public class FileBearer
                 }
                 catch(Exception e)
                 {
-                    Notify(e.ToString());
+                    new NoticeWindow(e.ToString());
                 }
             }
             else
@@ -106,7 +99,7 @@ public class FileBearer
                     && MapStructureFilePath != null
                     && CellMetadataFilePath != null)
                 {
-                    Notify("Any of provided paths is not valid.");
+                    new NoticeWindow("Any of provided paths is not valid.");
                 }
             }
         }
@@ -124,7 +117,7 @@ public class FileBearer
             }
             else
             {
-                Notify("Nothing to save. Change some data firstly.");
+                new NoticeWindow("Nothing to save. Change some data firstly.");
             }
         }
         #region SAVERS

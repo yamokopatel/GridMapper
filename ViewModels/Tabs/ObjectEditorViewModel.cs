@@ -381,10 +381,7 @@ public partial class ObjectEditorViewModel : ViewModelBase
         }
         else
         {
-            NoticeWindow notice = new NoticeWindow();
-            NoticeWindowViewModel nwvm = new NoticeWindowViewModel("Subject maximal count in this chest\nalready reached.");
-            notice.DataContext = nwvm;
-            notice.Show();
+            new NoticeWindow("Subject maximal count in this chest\nalready reached.");
         }
     }
     [RelayCommand]
@@ -411,10 +408,7 @@ public partial class ObjectEditorViewModel : ViewModelBase
         }
         else
         {
-            NoticeWindow notice = new NoticeWindow();
-            NoticeWindowViewModel nwvm = new NoticeWindowViewModel("Subject maximal enemy in this group\nalready reached.");
-            notice.DataContext = nwvm;
-            notice.Show();
+            new NoticeWindow("Subject maximal enemy in this group\nalready reached.");
         }
     }
     [RelayCommand]

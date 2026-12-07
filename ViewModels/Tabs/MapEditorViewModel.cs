@@ -145,10 +145,7 @@ public partial class MapEditorViewModel : ViewModelBase
         }
         else
         {
-            NoticeWindow notice = new NoticeWindow();
-            NoticeWindowViewModel nwvm = new NoticeWindowViewModel("Can not create new map. Map limit is reached.");
-            notice.DataContext = nwvm;
-            notice.Show();
+            new NoticeWindow("Can not create new map. Map limit is reached.");
         }
     }
     [RelayCommand]

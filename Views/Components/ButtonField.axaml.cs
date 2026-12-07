@@ -28,7 +28,7 @@ public partial class ButtonField : UserControl
         InitializeComponent();
     }
 
-    private void RefillField(int mapIndex)
+    private void RefillField()
     {
         ObservableCollection<BorderedButton> buttons = new ObservableCollection<BorderedButton>();
         for(int z = 0; z < 16; z++)

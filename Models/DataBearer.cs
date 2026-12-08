@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text.Json;
 using GridMapper.ViewModels.Components;
 using GridMapper.Views.Components;
@@ -118,6 +119,42 @@ public class DataBearer
     {
         fileBearer.TryLoadData();
     }
+    private byte? createMapId()
+    {
+        List<int> occupedIds = new List<int>();
+        byte? freeId = null;
+        for(int a = 0; a < Maps!.Count; a++)
+        {
+            occupedIds.Add(Maps[a].GetMapId());
+        }
+        for(int a = 0; a < 256; a++)
+        {
+            if (!occupedIds.Contains(a))
+            {
+                freeId = (byte)a;
+                break;
+            }
+        }
+        return freeId;
+    }
+    private ushort? createObjectId()
+    {
+        List<int> occupedIds = new List<int>();
+        ushort? freeId = null;
+        for(int a = 0; a < Maps!.Count; a++)
+        {
+            occupedIds.Add(Maps[a].GetMapId());
+        }
+        for(int a = 0; a < 65_536; a++)
+        {
+            if (!occupedIds.Contains(a))
+            {
+                freeId = (ushort)a;
+                break;
+            }
+        }
+        return freeId;
+    }
     #endregion
 
     #region EVENT SENDERS
@@ -186,20 +223,7 @@ public class DataBearer
     public void CreateMap()
     {
         int index = -1;
-        List<int> occupedIds = new List<int>();
-        byte? freeId = null;
-        for(int a = 0; a < Maps!.Count; a++)
-        {
-            occupedIds.Add(Maps![a].GetMapId());
-        }
-        for(int a = 0; a < 256; a++)
-        {
-            if (!occupedIds.Contains(a))
-            {
-                freeId = (byte)a;
-                break;
-            }
-        }
+        byte? freeId = createMapId();
         if(freeId != null)
         {
             byte newId = freeId.Value;
@@ -214,6 +238,8 @@ public class DataBearer
             SetChanged(true);
             index = Maps!.Count - 1;
             OnMapCreatedOrDeleted();
+            MapInProcessingIndex = index;
+            OnSelectedMapChanged(index);
         }
         else
         {

@@ -53,6 +53,10 @@ public partial class MainWindow : Window
             OnMapCreatedOrDeleted();
             OnMapListEdited();
         };
+        mvm.MapRenamed += () =>
+        {
+            OnMapListEdited();
+        };
         #endregion
         #region _structure
         mvm.StructuresGot += (structures) =>
@@ -81,6 +85,8 @@ public partial class MainWindow : Window
         this.AddHandler(MapEditor.MapListEditedEvent, OnMapsEdited);
         this.AddHandler(MapEditor.MapCreatedEvent, OnMapCreated);
         this.AddHandler(MapEditor.MapDeletedEvent, OnMapDeleted);
+        this.AddHandler(MapEditor.BiomeIdChangedEvent, OnBiomeIdChanged);
+        this.AddHandler(MapEditor.NameChangedEvent, OnNameChanged);
         #endregion
         #endregion
     }
@@ -119,6 +125,14 @@ public partial class MainWindow : Window
     private void OnMapDeleted(object? sender)
     {
         mvm.DeleteMap();
+    }
+    private void OnBiomeIdChanged(object? sender, NumberChangedEventArgs<byte> args)
+    {
+        mvm.SetBiomeId(args.Value);
+    }
+    private void OnNameChanged(object? sender, StringChangedEventArgs args)
+    {
+        mvm.SetMapName(args.S);
     }
     #endregion
 

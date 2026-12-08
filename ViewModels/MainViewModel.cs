@@ -39,6 +39,10 @@ public partial class MainViewModel : ViewModelBase
         {
             OnObjectsGot(objects);
         };
+        bearer.MapRenamed += () =>
+        {
+            OnMapRenamed();
+        };
         #endregion
     }
     #endregion
@@ -77,6 +81,14 @@ public partial class MainViewModel : ViewModelBase
     {
         bearer.DeleteMap();
     }
+    public void SetBiomeId(byte biomeId)
+    {
+        bearer.SetMapBiomeId(biomeId);
+    }
+    public void SetMapName(string name)
+    {
+        bearer.SetMapName(name);
+    }
     #endregion
 
     #region EVENTS
@@ -112,6 +124,11 @@ public partial class MainViewModel : ViewModelBase
     protected virtual void OnObjectsGot(List<BaseObject> objects)
     {
         ObjectsGot?.Invoke(objects);
+    }
+    public event Action? MapRenamed;
+    protected virtual void OnMapRenamed()
+    {
+        MapRenamed?.Invoke();
     }
     #endregion
 

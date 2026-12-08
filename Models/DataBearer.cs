@@ -71,8 +71,11 @@ public class DataBearer
 
     #region SETTERS
     public void SetChanged(bool changed){
-        IsChanged = changed;
-        OnDataChanged(changed);
+        if(IsChanged != changed)
+        {
+            IsChanged = changed;
+            OnDataChanged(changed);
+        }
     }
     public void SetProcessingMap(int index)
     {
@@ -202,6 +205,11 @@ public class DataBearer
     {
         ObjectsLoaded?.Invoke(objects);
     }
+    public event Action? MapRenamed;
+    protected virtual void OnMapRenamed()
+    {
+        MapRenamed?.Invoke();
+    }
     #endregion
 
     #region FILES
@@ -237,6 +245,7 @@ public class DataBearer
             MapStructures!.AddRange(Enumerable.Repeat<byte>(0, 256));
             SetChanged(true);
             index = Maps!.Count - 1;
+            SetChanged(true);
             OnMapCreatedOrDeleted();
         }
         else
@@ -262,8 +271,26 @@ public class DataBearer
             Maps[a].SetByteOffset(Maps[a].GetByteOffset() - 256);
         }
         Maps.RemoveAt(MapInProcessingIndex);
+        SetChanged(true);
         OnMapCreatedOrDeleted();
         SetProcessingMap(-1);
+    }
+    public void SetMapBiomeId(byte biomeId)
+    {
+        if(MapInProcessingIndex > -1)
+        {
+            Maps![MapInProcessingIndex].SetBiomeId(biomeId);
+            SetChanged(true);
+        }
+    }
+    public void SetMapName(string name)
+    {
+        if(MapInProcessingIndex > -1)
+        {
+            Maps![MapInProcessingIndex].SetMapName(name);
+            SetChanged(true);
+            OnMapRenamed();
+        }
     }
     #endregion
 

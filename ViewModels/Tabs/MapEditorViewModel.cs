@@ -76,17 +76,15 @@ public partial class MapEditorViewModel : ViewModelBase
     {
         if(SelectedMap != -1 && !ChangingMap)
         {
-            maps![SelectedMap].SetBiomeId((byte)value!.Value);
-            OnMapsChanged();
+            OnBiomeIdChanged((byte)value!.Value);
         }
     }
     partial void OnMapNameChanged(string value)
     {
         if(SelectedMap != -1 && !ChangingMap)
         {
-            maps![SelectedMap].SetMapName(value);
+            OnNameChanged(value);
             RenameItem(value);
-            OnMapsChanged();
         }
     }
     #endregion
@@ -130,6 +128,8 @@ public partial class MapEditorViewModel : ViewModelBase
     public event Action? MapsChanged;
     public event Action? MapCreated;
     public event Action? MapDeleted;
+    public event Action<byte>? BiomeIdChanged;
+    public event Action<string>? NameChanged;
     #endregion
     
     #region EVENT SENDERS
@@ -148,6 +148,14 @@ public partial class MapEditorViewModel : ViewModelBase
     protected virtual void OnMapDeleted()
     {
         MapDeleted?.Invoke();
+    }
+    protected virtual void OnBiomeIdChanged(byte biomeId)
+    {
+        BiomeIdChanged?.Invoke(biomeId);
+    }
+    protected virtual void OnNameChanged(string name)
+    {
+        NameChanged?.Invoke(name);
     }
     #endregion
 }

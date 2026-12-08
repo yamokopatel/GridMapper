@@ -37,6 +37,14 @@ public partial class MapEditor : UserControl
         {
             OnMapDeleted();
         };
+        mevm.BiomeIdChanged += (biomeId) =>
+        {
+            OnBiomeIdChanged(biomeId);
+        };
+        mevm.NameChanged += (name) =>
+        {
+            OnNameChanged(name);
+        };
         #endregion
 
         #region avalonia
@@ -84,6 +92,16 @@ public partial class MapEditor : UserControl
             nameof(MapDeleted),
             RoutingStrategies.Bubble
         );
+    public static readonly RoutedEvent<NumberChangedEventArgs<byte>> BiomeIdChangedEvent =
+        RoutedEvent.Register<MapEditor, NumberChangedEventArgs<byte>>(
+            nameof(BiomeIdChanged),
+            RoutingStrategies.Bubble
+        );
+    public static readonly RoutedEvent<StringChangedEventArgs> NameChangedEvent =
+        RoutedEvent.Register<MapEditor, StringChangedEventArgs>(
+            nameof(NameChanged),
+            RoutingStrategies.Bubble
+        );
     #endregion
 
     #region EVENT HANDLERS
@@ -107,6 +125,16 @@ public partial class MapEditor : UserControl
         add => AddHandler(MapDeletedEvent, value);
         remove => RemoveHandler(MapDeletedEvent, value);
     }
+    public event EventHandler<NumberChangedEventArgs<byte>> BiomeIdChanged
+    {
+        add => AddHandler(BiomeIdChangedEvent, value);
+        remove => RemoveHandler(BiomeIdChangedEvent, value);
+    }
+    public event EventHandler<StringChangedEventArgs> NameChanged
+    {
+        add => AddHandler(NameChangedEvent, value);
+        remove => RemoveHandler(NameChangedEvent, value);
+    }
     #endregion
 
     #region EVENT SENDERS
@@ -125,6 +153,14 @@ public partial class MapEditor : UserControl
     protected virtual void OnMapDeleted()
     {
         RaiseEvent(new RoutedEventArgs(MapDeletedEvent));
+    }
+    protected virtual void OnBiomeIdChanged(byte biomeId)
+    {
+        RaiseEvent(new NumberChangedEventArgs<byte>(BiomeIdChangedEvent, biomeId));
+    }
+    protected virtual void OnNameChanged(string name)
+    {
+        RaiseEvent(new StringChangedEventArgs(NameChangedEvent, name));
     }
     #endregion
 }

@@ -121,8 +121,7 @@ public partial class MapEditorViewModel : ViewModelBase
     [RelayCommand]
     private void DeleteMap()
     {
-        // SelectedMap = BearerIn.DeleteMap();
-        // MapsToItems();
+        OnMapDeleted();
     }
     #endregion
     

@@ -238,8 +238,6 @@ public class DataBearer
             SetChanged(true);
             index = Maps!.Count - 1;
             OnMapCreatedOrDeleted();
-            MapInProcessingIndex = index;
-            OnSelectedMapChanged(index);
         }
         else
         {

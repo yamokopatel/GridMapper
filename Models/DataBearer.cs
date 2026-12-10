@@ -80,7 +80,7 @@ public class DataBearer
     public void SetProcessingMap(int index)
     {
         MapInProcessingIndex = index;
-        OnSelectedMapChanged(index);
+        OnSelectedMapChanged(index, Maps![index].GetByteOffset(), Maps![index].GetMapId());
     }
     public void SetProcessingCell(int index)
     {
@@ -168,10 +168,10 @@ public class DataBearer
         DataChanged?.Invoke(isChanged);
     }
     //  Map
-    public event Action<int>? SelectedMapChanged;
-    protected virtual void OnSelectedMapChanged(int selectedMap)
+    public event Action<int, int, byte>? SelectedMapChanged;
+    protected virtual void OnSelectedMapChanged(int selectedMap, int byteOffset, byte mapId)
     {
-        SelectedMapChanged?.Invoke(selectedMap);
+        SelectedMapChanged?.Invoke(selectedMap, byteOffset, mapId);
     }
     public event Action? MapCreatedOrDeleted;
     protected virtual void OnMapCreatedOrDeleted()
@@ -245,7 +245,6 @@ public class DataBearer
             MapStructures!.AddRange(Enumerable.Repeat<byte>(0, 256));
             SetChanged(true);
             index = Maps!.Count - 1;
-            SetChanged(true);
             OnMapCreatedOrDeleted();
         }
         else

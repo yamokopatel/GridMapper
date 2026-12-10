@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Avalonia.Utilities;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,9 +24,10 @@ public partial class MainViewModel : ViewModelBase
         {
             OnMapsLoaded(maps);
         };
-        bearer.SelectedMapChanged += (mapIndex) =>
+        bearer.SelectedMapChanged += (mapIndex, offset, mapId) =>
         {
             OnSelectedMapChanged(mapIndex);
+            OnRequestedRefillField(offset, mapId);
         };
         bearer.MapCreatedOrDeleted += () =>
         {
@@ -98,6 +100,8 @@ public partial class MainViewModel : ViewModelBase
     public event Action? MapCreatedOrDeleted;
     public event Action<List<byte>>? StructuresGot;
     public event Action<List<BaseObject>>? ObjectsGot;
+    public event Action? MapRenamed;
+    public event Action<int, byte>? RequestedRefillField;
     #endregion
 
     #region EVENT SENDERS
@@ -125,10 +129,13 @@ public partial class MainViewModel : ViewModelBase
     {
         ObjectsGot?.Invoke(objects);
     }
-    public event Action? MapRenamed;
     protected virtual void OnMapRenamed()
     {
         MapRenamed?.Invoke();
+    }
+    protected virtual void OnRequestedRefillField(int offset, byte id)
+    {
+        RequestedRefillField?.Invoke(offset, id);
     }
     #endregion
 

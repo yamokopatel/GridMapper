@@ -48,6 +48,10 @@ public partial class MainWindow : Window
         {
             OnProcessableMapChanged(mapIndex);
         };
+        mvm.RequestedRefillField += (mapByteOffset, mapId) =>
+        {
+            OnRequestRefillField(mapByteOffset, mapId);
+        };
         mvm.MapCreatedOrDeleted += () =>
         {
             OnMapCreatedOrDeleted();
@@ -82,11 +86,14 @@ public partial class MainWindow : Window
         this.AddHandler(FileBrowser.StructurePathChangedEvent, OnStructurePathChanged);
         this.AddHandler(FileBrowser.CellMetaPathChangedEvent, OnCellMetaPathChanged);
         // DATA CHANGED
+        // Maps
         this.AddHandler(MapEditor.MapListEditedEvent, OnMapsEdited);
         this.AddHandler(MapEditor.MapCreatedEvent, OnMapCreated);
         this.AddHandler(MapEditor.MapDeletedEvent, OnMapDeleted);
         this.AddHandler(MapEditor.BiomeIdChangedEvent, OnBiomeIdChanged);
         this.AddHandler(MapEditor.NameChangedEvent, OnNameChanged);
+        // Structure
+        // Objects
         #endregion
         #endregion
     }
@@ -167,6 +174,11 @@ public partial class MainWindow : Window
             nameof(ObjectListGot),
             RoutingStrategies.Tunnel
         );
+    public static readonly RoutedEvent<IndexedEventArgs<byte>> RequestRefillFieldEvent =
+        RoutedEvent.Register<MainWindow, IndexedEventArgs<byte>>(
+            nameof(RequestRefillField),
+            RoutingStrategies.Tunnel
+        );
     #endregion
 
     #region EVENT HANDLERS
@@ -200,6 +212,11 @@ public partial class MainWindow : Window
         add => AddHandler(ObjectListGotEvent, value);
         remove => RemoveHandler(ObjectListGotEvent, value);
     }
+    public event EventHandler<IndexedEventArgs<byte>> RequestRefillField
+    {
+        add => AddHandler(RequestRefillFieldEvent, value);
+        remove => RemoveHandler(RequestRefillFieldEvent, value);
+    }
     #endregion
 
     #region EVENT SENDERS
@@ -226,6 +243,10 @@ public partial class MainWindow : Window
     protected virtual void OnObjectsGot(List<BaseObject> objects)
     {
         RaiseEvent(new ListEventAgrs<BaseObject>(ObjectListGotEvent, objects));
+    }
+    protected virtual void OnRequestRefillField(int offset, byte mapId)
+    {
+        RaiseEvent(new IndexedEventArgs<byte>(RequestRefillFieldEvent, offset, mapId));
     }
     #endregion
 }

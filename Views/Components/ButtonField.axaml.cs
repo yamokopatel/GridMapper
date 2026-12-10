@@ -9,11 +9,14 @@ namespace GridMapper.Views.Components;
 
 public partial class ButtonField : UserControl
 {
+    #region FIELDS
     private byte mapId;
     private int byteOffset;
     private List<byte> structures = new List<byte>();
     private List<BaseObject> objects = new List<BaseObject>();
+    #endregion
 
+    #region PROPERTIES
     public static readonly StyledProperty<ObservableCollection<BorderedButton>> ButtonListProperty =
         AvaloniaProperty.Register<ButtonField, ObservableCollection<BorderedButton>>(nameof(ButtonList));
     public ObservableCollection<BorderedButton> ButtonList
@@ -21,13 +24,21 @@ public partial class ButtonField : UserControl
         get => GetValue(ButtonListProperty);
         set => SetValue(ButtonListProperty, value);
     }
+    #endregion
 
+    #region CONSTRUCTOR
     public ButtonField()
     {
         ButtonList = new ObservableCollection<BorderedButton>();
         InitializeComponent();
-    }
 
+        #region Subscriptions
+        this.AddHandler(MainWindow.RequestRefillFieldEvent, OnSelectedMapChanged);
+        #endregion
+    }
+    #endregion
+
+    #region FUNCTIONS
     private void RefillField()
     {
         ObservableCollection<BorderedButton> buttons = new ObservableCollection<BorderedButton>();
@@ -65,4 +76,14 @@ public partial class ButtonField : UserControl
         }
         return null;
     }
+    #endregion
+
+    #region REACTIONS
+    private void OnSelectedMapChanged(object? sender, IndexedEventArgs<byte> args)
+    {
+        mapId = args.Value;
+        byteOffset = args.Index;
+        RefillField();
+    }
+    #endregion
 }

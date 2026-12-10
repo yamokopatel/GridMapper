@@ -11,8 +11,8 @@ namespace GridMapper.Views.Components;
 public partial class BorderedButton : UserControl
 {
     // private byte CellByte = 0;
-    //  PARAMETERS
-    //  cell index
+    #region PROPERTIES
+    #region Inputting
     public static readonly StyledProperty<int> CellIndexProperty = 
         AvaloniaProperty.Register<BorderedButton, int>(nameof(CellIndex));
     public int CellIndex
@@ -34,7 +34,9 @@ public partial class BorderedButton : UserControl
         get => GetValue(IconPathProperty);
         set => SetValue(IconPathProperty, value);
     }
-    //  left border color
+    #endregion
+
+    #region Outputting
     public static readonly StyledProperty<IBrush> LeftBorderBrushProperty =
         AvaloniaProperty.Register<BorderedButton, IBrush>(nameof(LeftBorderBrush));
     
@@ -75,16 +77,17 @@ public partial class BorderedButton : UserControl
         get => GetValue(ButtonImageProperty);
         set => SetValue(ButtonImageProperty, value);
     }
+    #endregion
+    #endregion
 
-    //  CONSTRUCTOR
+    #region   CONSTRUCTOR
     public BorderedButton()
     {
         InitializeComponent();
     }
+    #endregion
 
-    //  EVENT LISTENER
-
-    //  FUNCTIONS
+    #region   FUNCTIONS
     private void SetBorderColors()
     {
         LeftBorderBrush = BorderColor((byte)((CellByte >> 6) & 0b11));
@@ -103,13 +106,16 @@ public partial class BorderedButton : UserControl
             default: return Brushes.White;
         }
     }
+    #endregion
 
-    //  Select Cell
+    #region  CLICK
     private void Cell_Select(object sender, RoutedEventArgs args)
     {
-        // BearerIn.SetProcessingCell(CellIndex);
+        OnChangedSelectedCell(CellIndex);
     }
+    #endregion
 
+    #region  PROPERTY CHANGED
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -124,4 +130,28 @@ public partial class BorderedButton : UserControl
                 : null);
         }
     }
+    #endregion
+
+    #region EVENT
+    public static readonly RoutedEvent<NumberChangedEventArgs<int>> ChangedSelectedCellEvent =
+        RoutedEvent.Register<BorderedButton, NumberChangedEventArgs<int>>(
+            nameof(ChangedSelectedCell),
+            RoutingStrategies.Bubble
+        );
+    #endregion
+
+    #region EVENT HANDLER
+    public event EventHandler<NumberChangedEventArgs<int>> ChangedSelectedCell
+    {
+        add => AddHandler(ChangedSelectedCellEvent, value);
+        remove => RemoveHandler(ChangedSelectedCellEvent, value);
+    }
+    #endregion
+
+    #region EVENT SENDER
+    protected virtual void OnChangedSelectedCell(int cellIndex)
+    {
+        RaiseEvent(new NumberChangedEventArgs<int>(ChangedSelectedCellEvent, cellIndex));
+    }
+    #endregion
 }

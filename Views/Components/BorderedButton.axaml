@@ -11,7 +11,8 @@
             Margin="0" 
             Padding="0" 
             Width="44" 
-            Height="44">
+            Height="44"
+            Click="Cell_Select">
         <DockPanel>
             <Border BorderThickness="3,0,0,0" 
                     DockPanel.Dock="Left"

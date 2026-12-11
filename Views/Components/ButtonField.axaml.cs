@@ -14,6 +14,7 @@ public partial class ButtonField : UserControl
     private int byteOffset;
     private List<byte> structures = new List<byte>();
     private List<BaseObject> objects = new List<BaseObject>();
+    // TODO - add list loading
     #endregion
 
     #region PROPERTIES
@@ -50,6 +51,8 @@ public partial class ButtonField : UserControl
                 BorderedButton button = new BorderedButton
                 {
                     CellIndex = index,
+                    X = (byte)x,
+                    Z = (byte)z,
                     CellByte = structures[index],
                     IconPath = setIconPath(objects.Find(o => o.GetMapId() == mapId && o.GetX() == x && o.GetZ() == z))
                 };

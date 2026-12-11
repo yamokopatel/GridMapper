@@ -13,6 +13,7 @@ public partial class StructureEditorViewModel : ViewModelBase
     private bool ParentMapChanging = false;
     private List<byte>? structures;
     private List<BaseObject>? mapObjects;
+    // TODO - add wall selectors filling
     #endregion
 
     #region PROPERTIES

@@ -45,6 +45,10 @@ public partial class MainViewModel : ViewModelBase
         {
             OnMapRenamed();
         };
+        bearer.SelectedCellAndObjectChanged += (cellIndex, objIndex) =>
+        {
+            OnSelectedCellAndObjectChanged(cellIndex, objIndex);
+        };
         #endregion
     }
     #endregion
@@ -53,6 +57,10 @@ public partial class MainViewModel : ViewModelBase
     public void SetProcessingMap(int mapIndex)
     {
         bearer.SetProcessingMap(mapIndex);
+    }
+    public void SetProcessingCellAndObject(int cellIndex, byte[] objCords)
+    {
+        bearer.SetProcessingCellAndObject(cellIndex, objCords);
     }
     #region Paths
     public void SetMapMetaPath(string path)
@@ -102,6 +110,7 @@ public partial class MainViewModel : ViewModelBase
     public event Action<List<BaseObject>>? ObjectsGot;
     public event Action? MapRenamed;
     public event Action<int, byte>? RequestedRefillField;
+    public event Action<int, int>? SelectedCellAndObjectChanged;
     #endregion
 
     #region EVENT SENDERS
@@ -136,6 +145,10 @@ public partial class MainViewModel : ViewModelBase
     protected virtual void OnRequestedRefillField(int offset, byte id)
     {
         RequestedRefillField?.Invoke(offset, id);
+    }
+    protected virtual void OnSelectedCellAndObjectChanged(int cellIndex, int objIndex)
+    {
+        SelectedCellAndObjectChanged?.Invoke(cellIndex, objIndex);
     }
     #endregion
 

@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using GridMapper.ViewModels;
+using GridMapper.Views.Components;
 using GridMapper.Views.Tabs;
 
 namespace GridMapper.Views;
@@ -62,6 +63,12 @@ public partial class MainWindow : Window
             OnMapListEdited();
         };
         #endregion
+        #region _cell
+        mvm.SelectedCellAndObjectChanged += (cellIndex, objIndex) =>
+        {
+            OnSelectedCellAndObject(cellIndex, objIndex);
+        };
+        #endregion
         #region _structure
         mvm.StructuresGot += (structures) =>
         {
@@ -92,6 +99,8 @@ public partial class MainWindow : Window
         this.AddHandler(MapEditor.MapDeletedEvent, OnMapDeleted);
         this.AddHandler(MapEditor.BiomeIdChangedEvent, OnBiomeIdChanged);
         this.AddHandler(MapEditor.NameChangedEvent, OnNameChanged);
+        // Cell
+        this.AddHandler(BorderedButton.ChangedSelectedCellEvent, OnSelectedCellChanged);
         // Structure
         // Objects
         #endregion
@@ -141,6 +150,10 @@ public partial class MainWindow : Window
     {
         mvm.SetMapName(args.S);
     }
+    private void OnSelectedCellChanged(object? sender, IndexedEventArgs<byte[]> args)
+    {
+        mvm.SetProcessingCellAndObject(args.Index, args.Value);
+    }
     #endregion
 
     #region EVENTS
@@ -177,6 +190,11 @@ public partial class MainWindow : Window
     public static readonly RoutedEvent<IndexedEventArgs<byte>> RequestRefillFieldEvent =
         RoutedEvent.Register<MainWindow, IndexedEventArgs<byte>>(
             nameof(RequestRefillField),
+            RoutingStrategies.Tunnel
+        );
+    public static readonly RoutedEvent<IndexedEventArgs<int>> SelectedCellAndObjectEvent =
+        RoutedEvent.Register<MainWindow, IndexedEventArgs<int>>(
+            nameof(SelectedCellAndObject),
             RoutingStrategies.Tunnel
         );
     #endregion
@@ -217,6 +235,11 @@ public partial class MainWindow : Window
         add => AddHandler(RequestRefillFieldEvent, value);
         remove => RemoveHandler(RequestRefillFieldEvent, value);
     }
+    public event EventHandler<IndexedEventArgs<int>> SelectedCellAndObject
+    {
+        add => AddHandler(SelectedCellAndObjectEvent, value);
+        remove => RemoveHandler(SelectedCellAndObjectEvent, value);
+    }
     #endregion
 
     #region EVENT SENDERS
@@ -247,6 +270,10 @@ public partial class MainWindow : Window
     protected virtual void OnRequestRefillField(int offset, byte mapId)
     {
         RaiseEvent(new IndexedEventArgs<byte>(RequestRefillFieldEvent, offset, mapId));
+    }
+    protected virtual void OnSelectedCellAndObject(int cellIndex, int objIndex)
+    {
+        RaiseEvent(new IndexedEventArgs<int>(SelectedCellAndObjectEvent, cellIndex, objIndex));
     }
     #endregion
 }

@@ -48,11 +48,12 @@ public class DataBearer
         };
     }
 
-    #region   PARAMETERS
+    #region   FIELDS
     //  Eventable
     private bool IsChanged;
     private int MapInProcessingIndex = -1;
     private int CellInProcessingIndex = -1;
+    private int ObjectInProcessingIndex = -1;
     //  File data
     private List<Map>? Maps;
     private List<byte>? MapStructures;
@@ -80,12 +81,22 @@ public class DataBearer
     public void SetProcessingMap(int index)
     {
         MapInProcessingIndex = index;
+        CellInProcessingIndex = -1;
+        ObjectInProcessingIndex = -1;
+        OnSelectedCellAndObjectChanged(CellInProcessingIndex, ObjectInProcessingIndex);
         OnSelectedMapChanged(index, Maps![index].GetByteOffset(), Maps![index].GetMapId());
     }
     public void SetProcessingCell(int index)
     {
         CellInProcessingIndex = index;
         OnSelectedCellChanged(index);
+    }
+    public void SetProcessingCellAndObject(int cellIndex, byte[] objectCords)
+    {
+        CellInProcessingIndex = cellIndex;
+        ObjectInProcessingIndex = MapObjects!.FindIndex(obj => obj.GetMapId() == Maps![MapInProcessingIndex].GetMapId() 
+            && obj.GetX() == objectCords[0] && obj.GetZ() == objectCords[1]);
+        OnSelectedCellAndObjectChanged(CellInProcessingIndex, ObjectInProcessingIndex);
     }
     public void SetSelectedCelWalls(byte w, byte n, byte e, byte s)
     {
@@ -183,6 +194,12 @@ public class DataBearer
     protected virtual void OnSelectedCellChanged(int selectedCell)
     {
         SelectedCellChanged?.Invoke(selectedCell);
+    }
+    //  Cell and Object
+    public event Action<int, int>? SelectedCellAndObjectChanged;
+    protected virtual void OnSelectedCellAndObjectChanged(int cellIndex, int objIndex)
+    {
+        SelectedCellAndObjectChanged?.Invoke(cellIndex, objIndex);
     }
     //  Files Loaded
     public event Action<List<Map>>? FilesLoaded;

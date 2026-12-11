@@ -21,6 +21,7 @@ public partial class ObjectEditorViewModel : ViewModelBase
     private List<Map>? maps;
     private List<byte>? structures;
     private List<BaseObject>? mapObjects;
+    // TODO - add data input filling
     #endregion
 
     #region CONSTRUCTOR
